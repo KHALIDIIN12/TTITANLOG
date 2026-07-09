@@ -1,0 +1,16 @@
+{
+  "name": "titanlog",
+  "version": "1.0.0",
+  "description": "Professional Trading Journal",
+  "main": "index.js",
+  "scripts": {
+    "dev": "vercel dev",
+    "deploy": "vercel deploy --prod"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "firebase": "^12.11.0",
+    "jsonwebtoken": "^9.0.0",
+    "node-fetch": "^2.7.0"
+  }
+}

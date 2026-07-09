@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TITANLOG | GFT FX Indices</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=JetBrains+Mono:wght@500;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #0f3b3f;
+            --bg-gradient: radial-gradient(circle at 50% -20%, rgba(0, 242, 173, 0.1) 0%, #0a2a2d 40%, #0f3b3f 100%);
+            --trade-green: #00f2ad; --trade-red: #ff4d6d; --text-main: #ffffff;
+            --font-mono: 'JetBrains Mono', monospace;
+            --glow-sharp-green: 0 0 4px var(--trade-green);
+            --glow-sharp-white: 0 0 4px #fff;
+        }
+        * { box-sizing: border-box; outline: none; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg-main); background-image: var(--bg-gradient); color: var(--text-main); margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; overflow-x: hidden; }
+
+        /* SPLASH SCREEN */
+        #splash-screen {
+            position: fixed; inset: 0; background: #000; z-index: 9999;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            transition: transform 0.8s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.5s;
+        }
+        .splash-logo { font-size: 3rem; font-weight: 900; letter-spacing: -2px; text-transform: uppercase; animation: splashPulse 2s infinite ease-in-out; }
+        @keyframes splashPulse {
+            0%, 100% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.05); opacity: 1; text-shadow: 0 0 20px rgba(0, 242, 173, 0.4); }
+        }
+        .splash-exit { transform: translateY(-100%); opacity: 0; pointer-events: none; }
+
+        .hero-section { width: 100%; max-width: 1400px; display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 20px; position: relative; }
+        .header-nav { width: 100%; display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        
+        .logo { font-weight: 900; letter-spacing: -1.5px; font-size: 1.8rem; text-transform: uppercase; position: relative; padding-bottom: 5px; }
+        .logo .titan, .splash-logo .titan { color: #fff; text-shadow: var(--glow-sharp-white); }
+        .logo .log, .splash-logo .log { color: var(--trade-green); text-shadow: var(--glow-sharp-green); }
+        .logo::after {
+            content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--trade-green), #fff, var(--trade-green), transparent);
+            background-size: 200% 100%; animation: titanScan 3s ease-in-out infinite;
+            box-shadow: 0 0 8px var(--trade-green);
+        }
+        @keyframes titanScan { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+        .minimalist-tag { font-size: 0.6rem; letter-spacing: 8px; opacity: 0.5; font-weight: 800; text-transform: uppercase; margin-bottom: 25px; }
+
+        .glow-wrap { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 10; transition: 0.3s; border-radius: 50px; padding: 1.5px; width: 220px; height: 50px; margin-bottom: 15px; }
+        .glow-wrap::before { 
+            content: ''; position: absolute; width: 400%; height: 400%; 
+            background: conic-gradient(from 0deg, transparent 20%, var(--trade-green) 40%, #fff 50%, var(--trade-green) 60%, transparent 80%); 
+            animation: titanRotate 5s linear infinite; 
+        }
+        @keyframes titanRotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .ai-inner { position: relative; z-index: 2; width: 100%; height: 100%; background: #000; border-radius: 46px; display: flex; align-items: center; justify-content: center; font-weight: 900; letter-spacing: 3px; font-size: 0.7rem; color: #fff; }
+
+        #aiPanel { display: none; position: fixed; inset: 0; background: rgba(0, 7, 7, 0.98); z-index: 6000; padding: 40px; flex-direction: column; align-items: center; justify-content: center; backdrop-filter: blur(10px); }
+        .ai-terminal { width: 100%; max-width: 800px; background: rgba(0,20,20,0.8); border: 1px solid var(--trade-green); border-radius: 20px; padding: 30px; font-family: var(--font-mono); }
+        
+        .acc-name-display { font-family: var(--font-mono); font-size: 1.2rem; color: var(--trade-green); font-weight: 800; letter-spacing: 2px; margin-bottom: 10px; text-transform: uppercase; text-shadow: var(--glow-sharp-green); }
+        .acc-tools { display: flex; gap: 10px; margin-bottom: 20px; align-items: center; }
+        .tool-btn { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #fff; padding: 6px 15px; border-radius: 5px; cursor: pointer; font-size: 0.7rem; font-weight: 700; transition: 0.2s; }
+        .acc-select { background: #000; color: var(--trade-green); border: 1px solid var(--trade-green); padding: 5px 10px; border-radius: 5px; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 800; }
+
+        #accountTotalPL { font-family: var(--font-mono); font-size: clamp(3rem, 8vw, 5rem); font-weight: 800; letter-spacing: -4px; margin: 5px 0; }
+
+        .main-view { display: flex; gap: 20px; width: 100%; max-width: 1400px; }
+        .calendar-grid { flex: 1; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+        .day-box { background: rgba(0,0,0,0.3); border-radius: 15px; padding: 12px; min-height: 100px; border: 1px solid rgba(255,255,255,0.03); }
+
+        #analysisPage { display: none; position: fixed; inset: 0; background: var(--bg-main); z-index: 5000; padding: 40px; flex-direction: column; align-items: center; }
+        .chart-frame { width: 100%; height: 400px; background: rgba(0,0,0,0.4); border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); position: relative; }
+        #crosshair-v { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(255,255,255,0.3); display: none; }
+
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-content { background: #0a1e20; padding: 35px; border-radius: 30px; border: 1px solid var(--trade-green); width: 100%; max-width: 480px; }
+        .save-btn { width: 100%; padding: 18px; background: var(--trade-green); color: #000; border: none; border-radius: 50px; font-weight: 900; cursor: pointer; margin-top: 20px; }
+        
+        #syncStatus { position: fixed; bottom: 10px; right: 10px; font-size: 0.6rem; font-family: var(--font-mono); opacity: 0.5; }
+        .green { color: var(--trade-green); text-shadow: var(--glow-sharp-green); } 
+        .red { color: var(--trade-red); text-shadow: 0 0 4px var(--trade-red); }
+    </style>
+</head>
+<body>
+
+    <div id="splash-screen">
+        <div class="splash-logo"><span class="titan">TITAN</span><span class="log">LOG</span></div>
+    </div>
+
+    <div id="syncStatus">CLOUD: DISCONNECTED</div>
+
+    <div class="hero-section">
+        <div class="header-nav">
+            <div class="logo"><span class="titan">TITAN</span><span class="log">LOG</span></div>
+            <div style="font-size: 0.6rem; opacity: 0.3; font-weight: 800;">v12.5</div>
+        </div>
+        <div class="glow-wrap" onclick="openAIPanel()">
+            <div class="ai-inner">TITANLOG AI</div>
+        </div>
+        <div id="accDisplay" class="acc-name-display">BOOTING...</div>
+        <div class="acc-tools">
+            <select id="accSelector" class="acc-select" onchange="switchAccount(this.value)"></select>
+            <button class="tool-btn" onclick="openAccModal()">+ NEW ACC</button>
+            <button class="tool-btn" onclick="openDeleteModal()" style="color:var(--trade-red)">DELETE</button>
+        </div>
+        <div id="accountTotalPL">$0.00</div>
+    </div>
+
+    <div id="aiPanel">
+        <div class="ai-terminal">
+            <div id="aiOutput" style="color:#fff; min-height:100px;">READY.</div>
+            <button class="tool-btn" onclick="runAIAnalysis()">ANALYZE</button>
+            <button class="tool-btn" onclick="closeAIPanel()">EXIT</button>
+        </div>
+    </div>
+
+    <div class="main-view">
+        <div class="analysis-panel">
+            <div class="tool-btn" onclick="openAnalysisPage()">Account Analysis</div>
+        </div>
+        <div class="calendar-grid" id="calendar"></div>
+    </div>
+
+    <div id="analysisPage">
+        <h2 class="green">TITAN METRICS</h2>
+        <div class="chart-frame" id="chartFrame" onmousemove="handleCrosshair(event)" onmouseleave="hideCrosshair()">
+            <div id="crosshair-v"></div>
+            <canvas id="fullEquityChart"></canvas>
+        </div>
+        <button class="tool-btn" onclick="closeAnalysisPage()">CLOSE</button>
+    </div>
+
+    <div id="accModal" class="modal">
+        <div class="modal-content">
+            <h2 class="green">NEW ACCOUNT</h2>
+            <input type="text" id="newAccName" placeholder="Account Name" style="width:100%; padding:15px; background:#000; color:#fff; border:1px solid #1a5d63; border-radius:12px;">
+            <input type="number" id="newAccBal" placeholder="Starting Balance" style="width:100%; padding:15px; background:#000; color:#fff; border:1px solid #1a5d63; border-radius:12px; margin-top:10px;">
+            <button class="save-btn" onclick="createAccount()">CREATE</button>
+            <button class="tool-btn" onclick="closeModal('accModal')" style="margin-top:10px; width:100%;">CANCEL</button>
+        </div>
+    </div>
+
+    <div id="deleteModal" class="modal">
+        <div class="modal-content">
+            <h2 class="red">DELETE ACCOUNT?</h2>
+            <p id="delTarget"></p>
+            <button class="save-btn" style="background:var(--trade-red); color:#fff;" onclick="confirmDelete()">ERASE</button>
+            <button class="tool-btn" onclick="closeModal('deleteModal')" style="margin-top:10px; width:100%;">CANCEL</button>
+        </div>
+    </div>
+
+    <script>
+        const GITHUB_CONFIG = {
+            token: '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', 
+            username: 'KHALIDIIN12',
+            repo: 'TITANLOG',
+            path: 'TITANLOG.json' 
+        };
+
+        let currentAcc;
+        let master = { accounts: { "GFT FX INDICES": { trades: {}, start: 5000 } }, active: "GFT FX INDICES" };
+
+        window.addEventListener('load', async () => {
+            setTimeout(() => { document.getElementById('splash-screen').classList.add('splash-exit'); }, 1000);
+            await connectToVault();
+        });
+
+        async function connectToVault() {
+            const url = `https://api.github.com/repos/${GITHUB_CONFIG.username}/${GITHUB_CONFIG.repo}/contents/${GITHUB_CONFIG.path}`;
+            try {
+                const res = await fetch(url, { headers: { 'Authorization': `token ${GITHUB_CONFIG.token}` } });
+                if (res.ok) {
+                    const data = await res.json();
+                    master = JSON.parse(decodeURIComponent(escape(atob(data.content))));
+                    document.getElementById('syncStatus').innerText = "CLOUD: SYNCED";
+                }
+            } catch (e) { console.error("Sync Error", e); }
+            finalizeConnection();
+        }
+
+        function finalizeConnection() {
+            if (!master.accounts) master.accounts = { "GFT FX INDICES": { trades: {}, start: 5000 } };
+            currentAcc = master.active || Object.keys(master.accounts)[0];
+            updateAccountSelector();
+            render();
+        }
+
+        function render() {
+            const acc = master.accounts[currentAcc];
+            if (!acc) return; // Guard against undefined
+            
+            document.getElementById('accDisplay').innerText = currentAcc;
+            let total = 0;
+            if (acc.trades) {
+                Object.values(acc.trades).forEach(t => total += (t.val || 0));
+            }
+            
+            document.getElementById('accountTotalPL').innerText = `$${total.toFixed(2)}`;
+            document.getElementById('accountTotalPL').className = total >= 0 ? 'green' : 'red';
+        }
+
+        function updateAccountSelector() {
+            const sel = document.getElementById('accSelector');
+            sel.innerHTML = '';
+            Object.keys(master.accounts).forEach(k => {
+                const opt = document.createElement('option');
+                opt.value = k; opt.innerText = k;
+                if (k === currentAcc) opt.selected = true;
+                sel.appendChild(opt);
+            });
+        }
+
+        function switchAccount(val) { master.active = val; currentAcc = val; render(); }
+        function openAccModal() { document.getElementById('accModal').style.display = 'flex'; }
+        function openDeleteModal() { 
+            document.getElementById('delTarget').innerText = currentAcc;
+            document.getElementById('deleteModal').style.display = 'flex'; 
+        }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+        function createAccount() {
+            const name = document.getElementById('newAccName').value.toUpperCase();
+            const bal = parseFloat(document.getElementById('newAccBal').value) || 0;
+            if (name) {
+                master.accounts[name] = { trades: {}, start: bal };
+                switchAccount(name);
+                updateAccountSelector();
+                closeModal('accModal');
+            }
+        }
+
+        function confirmDelete() {
+            delete master.accounts[currentAcc];
+            const remaining = Object.keys(master.accounts);
+            master.active = remaining[0] || "GFT FX INDICES";
+            if (remaining.length === 0) master.accounts["GFT FX INDICES"] = { trades: {}, start: 5000 };
+            finalizeConnection();
+            closeModal('deleteModal');
+        }
+
+        function openAnalysisPage() {
+            document.getElementById('analysisPage').style.display = 'flex';
+            drawChart();
+        }
+
+        function drawChart() {
+            const canvas = document.getElementById('fullEquityChart');
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+            
+            const acc = master.accounts[currentAcc];
+            const trades = Object.values(acc.trades || {}).map(t => t.val || 0);
+            let bal = acc.start;
+            let points = [bal];
+            trades.forEach(t => { bal += t; points.push(bal); });
+
+            ctx.clearRect(0,0,canvas.width, canvas.height);
+            ctx.strokeStyle = '#00f2ad';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            
+            const stepX = canvas.width / (points.length - 1 || 1);
+            const max = Math.max(...points) + 10;
+            const min = Math.min(...points) - 10;
+            const range = max - min;
+
+            points.forEach((p, i) => {
+                const x = i * stepX;
+                const y = canvas.height - ((p - min) / range * canvas.height);
+                if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+        }
+
+        function handleCrosshair(e) {
+            const rect = document.getElementById('chartFrame').getBoundingClientRect();
+            document.getElementById('crosshair-v').style.display = 'block';
+            document.getElementById('crosshair-v').style.left = (e.clientX - rect.left) + 'px';
+        }
+
+        function hideCrosshair() { document.getElementById('crosshair-v').style.display = 'none'; }
+        function openAIPanel() { document.getElementById('aiPanel').style.display = 'flex'; }
+        function closeAIPanel() { document.getElementById('aiPanel').style.display = 'none'; }
+        function closeAnalysisPage() { document.getElementById('analysisPage').style.display = 'none'; }
+        function runAIAnalysis() { document.getElementById('aiOutput').innerText = "TITAN ANALYSIS: SYSTEM STABLE. MAINTAIN RISK PARAMETERS."; }
+    </script>
+</body>
+</html>
